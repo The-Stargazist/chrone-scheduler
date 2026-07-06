@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+:root {
+  --void: #05060d;
+  --surface: #0d1220;
+  --surface-raised: #131a2e;
+  --foreground: #d6e2ff;
+  --muted: #6b7a99;
+
+  --neon-cyan: #2ee6d0;
+  --neon-magenta: #ff3ec8;
+  --neon-purple: #a557ff;
+  --neon-green: #39ff9d;
+  --neon-blue: #3e9eff;
+  --neon-alert: #ff4d4d;
+  --neon-alert-2: #ff9d2e;
+  --neon-yellow: #eaff2e;
+
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Orbitron", "JetBrains Mono", monospace;
+}
+
+@theme inline {
+  --color-void: var(--void);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+
+  --color-neon-cyan: var(--neon-cyan);
+  --color-neon-magenta: var(--neon-magenta);
+  --color-neon-purple: var(--neon-purple);
+  --color-neon-green: var(--neon-green);
+  --color-neon-blue: var(--neon-blue);
+  --color-neon-alert: var(--neon-alert);
+  --color-neon-alert-2: var(--neon-alert-2);
+  --color-neon-yellow: var(--neon-yellow);
+
+  --font-mono: var(--font-mono);
+  --font-display: var(--font-display);
+}
+
+* {
+  border-color: rgba(214, 226, 255, 0.08);
+}
+
+body {
+  background: var(--void);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+/* Faint grid texture */
+.grid-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(46, 230, 208, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(46, 230, 208, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 90%);
+}
+
+/* Subtle scanline flicker */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.02),
+    rgba(255, 255, 255, 0.02) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0.5;
+}
+
+::selection {
+  background: var(--neon-magenta);
+  color: var(--void);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--void);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--surface-raised);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--neon-cyan);
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 1.6s ease-in-out infinite;
+}

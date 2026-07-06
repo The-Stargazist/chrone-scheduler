@@ -1,0 +1,92 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum EventCategory {
+  fitness
+  work
+  social
+  personal
+  errand
+  other
+}
+
+model Event {
+  id       String        @id @default(cuid())
+  title    String
+  category EventCategory
+
+  startTime DateTime
+  endTime   DateTime
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Recurrence: set on the "master" row that defines a series.
+  // Occurrences are materialized on read, not stored per-instance.
+  recurrenceRule String?
+
+  // Exception rows: a single occurrence that was edited or deleted out
+  // of a series. recurrenceParentId points back to the master; the
+  // instance it replaces/cancels (per the master's rule) is identified
+  // by exceptionDate. isCancelled marks a "delete just this instance"
+  // tombstone (excluded from materialization, never rendered) versus a
+  // modified occurrence (rendered using this row's own fields).
+  recurrenceParentId String?
+  exceptionDate      DateTime?
+  isCancelled        Boolean   @default(false)
+
+  recurrenceParent     Event?  @relation("RecurrenceExceptions", fields: [recurrenceParentId], references: [id], onDelete: Cascade)
+  recurrenceExceptions Event[] @relation("RecurrenceExceptions")
+
+  @@index([startTime])
+  @@index([recurrenceParentId])
+}
+
+enum NoticeStatus {
+  open
+  completed
+}
+
+model Notice {
+  id      String       @id @default(cuid())
+  title   String
+  dueDate DateTime?
+  status  NoticeStatus @default(open)
+
+  completedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([dueDate])
+}
+
+enum ContestPlatform {
+  codeforces
+  atcoder
+}
+
+// id is the platform-prefixed external contest id (e.g. "codeforces:1234"),
+// not a generated cuid — that gives sync a natural idempotent upsert key.
+model Contest {
+  id              String          @id
+  platform        ContestPlatform
+  name            String
+  url             String
+  startTime       DateTime
+  durationMinutes Int
+  lastSyncedAt    DateTime        @default(now())
+
+  @@index([startTime])
+  @@index([platform])
+}
